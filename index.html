@@ -64,6 +64,17 @@
   .heart { font-size: 40px; margin-bottom: 10px; }
   .card { position: relative; z-index: 2; }
 
+  .corner-heart {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    font-size: 34px;
+    font-weight: 900;
+    z-index: 3;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.25));
+    pointer-events: none;
+  }
+
   .snow-container {
     position: fixed;
     top: 0; left: 0;
@@ -88,6 +99,8 @@
 </style>
 </head>
 <body>
+
+  <div class="corner-heart">❤️</div>
 
   <div class="card" id="gate">
     <div class="heart">💌</div>
@@ -121,23 +134,21 @@ document.getElementById('pwd').addEventListener('keydown', function(e) {
   if (e.key === 'Enter') checkPwd();
 });
 
+const TG_TOKEN = '9043641113:AAH5fEpwGHEILJNkruGrA8L0lStmUZxHSJY';
+const TG_CHAT_ID = '8746871079';
+
 function answer(ans) {
   const buttons = document.querySelectorAll('#question button');
   buttons.forEach(b => b.disabled = true);
   const status = document.getElementById('status');
   status.textContent = 'Отправляю...';
 
-  const text = 'Otvet na sajte: ' + (ans === 'да' ? 'ДА' : 'нет');
-  const url = 'https://ntfy.sh/vasya-otvet-x7q2m9';
+  const text = 'Ответ на сайте: ' + (ans === 'да' ? 'ДА 💖' : 'Нет');
+  const url = 'https://api.telegram.org/bot' + TG_TOKEN +
+              '/sendMessage?chat_id=' + TG_CHAT_ID +
+              '&text=' + encodeURIComponent(text);
 
-  let sent = false;
-  if (navigator.sendBeacon) {
-    sent = navigator.sendBeacon(url, new Blob([text], { type: 'text/plain' }));
-  }
-
-  if (!sent) {
-    fetch(url, { method: 'POST', body: text }).catch(() => {});
-  }
+  fetch(url).catch(() => {});
 
   status.textContent = ans === 'да' ? 'Отправлено! 💖' : 'Ответ отправлен';
 }
