@@ -127,20 +127,21 @@ function answer(ans) {
   const status = document.getElementById('status');
   status.textContent = 'Отправляю...';
 
-  fetch('https://ntfy.sh/vasya-otvet-x7q2m9', {
-    method: 'POST',
-    headers: { 'Title': 'Otvet na sajte' },
-    body: ans === 'да' ? 'Ответ: ДА' : 'Ответ: нет'
-  })
-  .then(() => {
-    status.textContent = ans === 'да' ? 'Отправлено! 💖' : 'Ответ отправлен';
-  })
-  .catch(() => {
-    status.textContent = ans === 'да' ? 'Отправлено! 💖' : 'Ответ отправлен';
-  });
+  const text = 'Otvet na sajte: ' + (ans === 'да' ? 'ДА' : 'нет');
+  const url = 'https://ntfy.sh/vasya-otvet-x7q2m9';
+
+  let sent = false;
+  if (navigator.sendBeacon) {
+    sent = navigator.sendBeacon(url, new Blob([text], { type: 'text/plain' }));
+  }
+
+  if (!sent) {
+    fetch(url, { method: 'POST', body: text }).catch(() => {});
+  }
+
+  status.textContent = ans === 'да' ? 'Отправлено! 💖' : 'Ответ отправлен';
 }
 
-// Визуальное нажатие кнопок (надёжнее, чем :active, особенно в мобильных браузерах)
 document.querySelectorAll('button').forEach(function (btn) {
   ['pointerdown', 'touchstart'].forEach(ev =>
     btn.addEventListener(ev, () => btn.classList.add('pressed'), { passive: true })
@@ -150,7 +151,6 @@ document.querySelectorAll('button').forEach(function (btn) {
   );
 });
 
-// Падающий снег
 (function createSnow(count) {
   const container = document.createElement('div');
   container.className = 'snow-container';
