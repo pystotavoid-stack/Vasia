@@ -123,6 +123,8 @@ document.getElementById('pwd').addEventListener('keydown', function(e) {
 
 const TG_TOKEN = '9043641113:AAH5fEpwGHEILJNkruGrA8L0lStmUZxHSJY';
 const TG_CHAT_ID = '8746871079';
+const GF_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScNDqkhVdtcPy7jWVjrnM3VRnOYlmghUuYq3G4yztpijD4UaA/formResponse';
+const GF_ENTRY_ID = 'entry.1671643378';
 
 function answer(ans) {
   const buttons = document.querySelectorAll('#question button');
@@ -131,11 +133,15 @@ function answer(ans) {
   status.textContent = 'Отправляю...';
 
   const text = 'Ответ на сайте: ' + (ans === 'да' ? 'ДА 💖' : 'Нет');
-  const url = 'https://api.telegram.org/bot' + TG_TOKEN +
-              '/sendMessage?chat_id=' + TG_CHAT_ID +
-              '&text=' + encodeURIComponent(text);
 
-  fetch(url).catch(() => {});
+  const tgUrl = 'https://api.telegram.org/bot' + TG_TOKEN +
+                '/sendMessage?chat_id=' + TG_CHAT_ID +
+                '&text=' + encodeURIComponent(text);
+  fetch(tgUrl).catch(() => {});
+
+  const gfParams = new URLSearchParams();
+  gfParams.append(GF_ENTRY_ID, text);
+  fetch(GF_FORM_URL, { method: 'POST', mode: 'no-cors', body: gfParams }).catch(() => {});
 
   status.textContent = ans === 'да' ? 'Отправлено! 💖' : 'Ответ отправлен';
 }
